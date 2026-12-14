@@ -1,0 +1,70 @@
+// Poke Claw addon config for OpenClaw.
+// Copy-ready JSON5. If you already have a config at ~/.openclaw/openclaw.json,
+// merge only the settings below into your matching objects; do not replace the file.
+// Every key here is a real OpenClaw config key (verified against this repo's schema).
+{
+  agents: {
+    defaults: {
+      // Poke brand alias for the one model this fork runs.
+      models: {
+        "google/gemini-3.8-flash": { alias: "poke" },
+      },
+
+      // Gemini 3.8 Flash everywhere: chat, utility, vision and PDF slots.
+      model: { primary: "google/gemini-3.8-flash", fallbacks: [] },
+      utilityModel: "google/gemini-3.8-flash",
+      imageModel: "google/gemini-3.8-flash",
+      pdfModel: "google/gemini-3.8-flash",
+
+      // Lock every model override (chat commands, per-session, cron) to Google models.
+      modelPolicy: { allow: ["google/*"] },
+
+      // Smarter: high thinking effort by default; unlimited run length.
+      thinkingDefault: "high",
+      timeoutSeconds: 0,
+
+      // Faster: fewer rebuilds of old history, warmer caches, pruned stale tool output.
+      promptCacheKeepWarm: true,
+      contextPruning: { mode: "cache-ttl", ttl: "1h" },
+
+      // Deeper memory: more verbatim recent context after a checkpoint,
+      // stronger session-memory freshness, earlier memory flushes.
+      compaction: {
+        enabled: true,
+        idle: true,
+        keepRecentTokens: 40000,
+        timeoutSeconds: 300,
+        postIndexSync: "await",
+        memoryFlush: {
+          enabled: true,
+          softThresholdTokens: 6000,
+          forceFlushTranscriptBytes: "2mb",
+        },
+      },
+
+      // More power in parallel work: prefer subagents, wider fan-out, deeper nesting.
+      subagents: {
+        delegationMode: "prefer",
+        maxConcurrent: 16,
+        maxChildrenPerAgent: 10,
+        maxSpawnDepth: 5,
+      },
+
+      // Media and PDF handling turned up.
+      imageMaxDimensionPx: 2048,
+      imageQuality: "high",
+      mediaMaxMb: 25,
+      pdfMaxMb: 25,
+      pdfMaxPages: 50,
+
+      userTimezone: "America/New_York",
+    },
+  },
+
+  // Recall across recognized private conversations (built-in memory provider).
+  memory: {
+    search: {
+      rememberAcrossConversations: true,
+    },
+  },
+}
